@@ -16,6 +16,6 @@ Open http://localhost:8000. Edit `index.html` for content, `signal.css` for layo
 
 The files in this folder are intended to live at the root of `nicoledyan/nicoledyan.github.io`. The site is static; in Settings > Pages, choose Deploy from a branch, then `main` and `/ (root)`. Once the Pages deployment succeeds, visit https://nicoledyan.github.io/.
 
-The social preview URLs in index.html target that address; update them if you choose a different host or custom domain. This site contains only public-facing portfolio content; it has no secret configuration. The current NScript and Doom comparison is retained. If you choose a final lettering style, remove the comparison buttons and select that design in signal.js.
+The social preview URLs in index.html target that address; update them if you choose a different host or custom domain. This site contains only public-facing portfolio content; it has no secret configuration.
 
-Fonts: the included license files cover the bundled fonts. ASCII name artwork uses the Doom and NScript patterns from the FIGlet / Patorjk ASCII art generator reference. Brag and Music Rabbit Hole visuals are the portfolio project screenshots.
+Fonts: the included license files cover the bundled fonts. ASCII name artwork uses the NScript pattern from the FIGlet / Patorjk ASCII art generator reference. Brag and Music Rabbit Hole visuals are the portfolio project screenshots.

@@ -22,16 +22,14 @@ const cache=new WeakMap();
 function fit(c){let r=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);let w=Math.round(r.width),h=Math.round(r.height);if(!w||!h)return null;let m=cache.get(c);if(!m||m.w!==w||m.h!==h){c.width=w*d;c.height=h*d;const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);m={w,h,ctx};cache.set(c,m)}return m}
 let scrolled=0,frame=0,sigCache=null,lastT=0;
 const poseAt=p=>{let u=clamp(p)*(seq.length-1),i=Math.min(seq.length-2,Math.floor(u)),f=u-i,t=f*f*(3-2*f);return seq[i].pts.map((a,k)=>a.map((v,l)=>lerp(v,seq[i+1].pts[k][l],t)))};
-// Literal FIGlet-style character patterns from the two selected reference fonts.
-const fontPatterns={"doom": [[" _   _ _           _", "| \\ | (_)         | |", "|  \\| |_  ___ ___ | | ___", "| . ` | |/ __/ _ \\| |/ _ \\", "| |\\  | | (_| (_) | |  __/", "\\_| \\_/_|\\___\\___/|_|\\___|"], ["  ___             _     _", " / _ \\           (_)   | |", "/ /_\\ \\_ ____   ___  __| |___ ___  ___  _ __", "|  _  | '__\\ \\ / / |/ _` / __/ __|/ _ \\| '_ \\", "| | | | |   \\ V /| | (_| \\__ \\__ \\ (_) | | | |", "\\_| |_/_|    \\_/ |_|\\__,_|___/___/\\___/|_| |_|"]], "nscript": [[" ,ggg, ,ggggggg,", "dP\"\"Y8,8P\"\"\"\"\"Y8b                               ,dPYb,", "Yb, `8dP'     `88                               IP'`Yb", " `\"  88'       88   gg                          I8  8I", "     88        88   \"\"                          I8  8'", "     88        88   gg     ,gggg,    ,ggggg,    I8 dP   ,ggg,", "     88        88   88    dP\"  \"Yb  dP\"  \"Y8ggg I8dP   i8\" \"8i", "     88        88   88   i8'       i8'    ,8I   I8P    I8, ,8I", "     88        Y8,_,88,_,d8,_    _,d8,   ,d8'  ,d8b,_  `YbadP'", "     88        `Y88P\"\"Y8P\"\"Y8888PPP\"Y8888P\"    8P'\"Y88888P\"Y888"], ["           ,ggg,", "          dP\"\"8I                                           8I", "         dP   88                                           8I", "        dP    88                              gg           8I", "       ,8'    88                              \"\"           8I", "       d88888888    ,gggggg,     ggg    gg    gg     ,gggg,8I    ,g,       ,g,       ,ggggg,     ,ggg,,ggg,", " __   ,8\"     88    dP\"\"\"\"8I    d8\"Yb   88bg  88    dP\"  \"Y8I   ,8'8,     ,8'8,     dP\"  \"Y8ggg ,8\" \"8P\" \"8,", "dP\"  ,8P      Y8   ,8'    8I   dP  I8   8I    88   i8'    ,8I  ,8'  Yb   ,8'  Yb   i8'    ,8I   I8   8I   8I", "Yb,_,dP       `8b,,dP     Y8,,dP   I8, ,8I  _,88,_,d8,   ,d8b,,8'_   8) ,8'_   8) ,d8,   ,d8'  ,dP   8I   Yb,", " \"Y8P\"         `Y88P      `Y88\"     \"Y8P\"   8P\"\"Y8P\"Y8888P\"`Y8P' \"YY8P8PP' \"YY8P8PP\"Y8888P\"    8P'   8I   `Y8"]]};
-let artStyle='nscript';
-try{if(fontPatterns[localStorage.getItem('signal-lettering-v2')])artStyle=localStorage.getItem('signal-lettering-v2')}catch{}
+// NScript lettering
+const nscript=[[" ,ggg, ,ggggggg,", "dP\"\"Y8,8P\"\"\"\"\"Y8b                               ,dPYb,", "Yb, `8dP'     `88                               IP'`Yb", " `\"  88'       88   gg                          I8  8I", "     88        88   \"\"                          I8  8'", "     88        88   gg     ,gggg,    ,ggggg,    I8 dP   ,ggg,", "     88        88   88    dP\"  \"Yb  dP\"  \"Y8ggg I8dP   i8\" \"8i", "     88        88   88   i8'       i8'    ,8I   I8P    I8, ,8I", "     88        Y8,_,88,_,d8,_    _,d8,   ,d8'  ,d8b,_  `YbadP'", "     88        `Y88P\"\"Y8P\"\"Y8888PPP\"Y8888P\"    8P'\"Y88888P\"Y888"], ["           ,ggg,", "          dP\"\"8I                                           8I", "         dP   88                                           8I", "        dP    88                              gg           8I", "       ,8'    88                              \"\"           8I", "       d88888888    ,gggggg,     ggg    gg    gg     ,gggg,8I    ,g,       ,g,       ,ggggg,     ,ggg,,ggg,", " __   ,8\"     88    dP\"\"\"\"8I    d8\"Yb   88bg  88    dP\"  \"Y8I   ,8'8,     ,8'8,     dP\"  \"Y8ggg ,8\" \"8P\" \"8,", "dP\"  ,8P      Y8   ,8'    8I   dP  I8   8I    88   i8'    ,8I  ,8'  Yb   ,8'  Yb   i8'    ,8I   I8   8I   8I", "Yb,_,dP       `8b,,dP     Y8,,dP   I8, ,8I  _,88,_,d8,   ,d8b,,8'_   8) ,8'_   8) ,d8,   ,d8'  ,dP   8I   Yb,", " \"Y8P\"         `Y88P      `Y88\"     \"Y8P\"   8P\"\"Y8P\"Y8888P\"`Y8P' \"YY8P8PP' \"YY8P8PP\"Y8888P\"    8P'   8I   `Y8"]];
 function sourcePoints(w,h){
- const blocks=fontPatterns[artStyle],cols=Math.max(...blocks.flat().map(r=>r.length));
+ const blocks=nscript,cols=Math.max(...blocks.flat().map(r=>r.length));
  const totalRows=blocks.reduce((n,b)=>n+b.length,0)+1.65;
  const maxWidth=w*(w<650?.99:.87);
- const ratio=artStyle==='nscript'?(w<650?.44:.56):.61;
- const fs=Math.min(maxWidth/(cols*ratio),h*.65/(totalRows*.93),artStyle==='doom'?32:20);
+ const ratio=w<650?.44:.56;
+ const fs=Math.min(maxWidth/(cols*ratio),h*.65/(totalRows*.93),20);
  const dx=fs*ratio,dy=fs*.93,pts=[];
  let y=(h-totalRows*dy)/2+dy*.5;
  for(const block of blocks){
@@ -58,7 +56,7 @@ function targetPoints(w,h,j){
   if(edge){
    const nx=Number(l)-Number(rr),ny=Number(u)-Number(d);
    mark=nx&&ny?(nx===ny?'/':'\\'):nx?'|':ny?(d?'_':'-'):'.';
-   if(artStyle==='nscript'&&((c*7+r*11)%13===0))mark=['.',"'",','][r%3];
+   if(((c*7+r*11)%13===0))mark=['.',"'",','][r%3];
   }else{
    // A few fine internal marks give the leotard, hair and limbs dimension.
    const seam=(part==='hair'&&((c+r)%2===0||at(c,r+1)!=='hair'))||(part==='body'&&((c+2*r)%4===0||at(c,r-1)==='skin'));
@@ -89,15 +87,6 @@ function signal(p){
  }
  ctx.globalAlpha=1;
 }
-const styleButtons=[...document.querySelectorAll('[data-lettering]')];
-function updateStyleButtons(){styleButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lettering===artStyle)))}
-styleButtons.forEach(b=>b.addEventListener('click',()=>{
- artStyle=b.dataset.lettering;sigCache=null;updateStyleButtons();
- try{localStorage.setItem('signal-lettering-v2',artStyle)}catch{}
- schedule();
-}));
-updateStyleButtons();
-
 const opening=document.querySelector('#opening'),pin=document.querySelector('.pin');
 // A higher-contrast character study, sized independently of the large hero.
 const miniTree=[[50,26],[50,34],[43,37],[57,37],[34,21],[66,21],[48,5],[52,5],[46,56],[54,56],[46,74],[73,64],[46,92],[49,76],[40,95],[45,76]];
